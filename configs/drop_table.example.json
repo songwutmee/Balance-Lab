@@ -1,0 +1,12 @@
+{
+  "name": "Chest loot table",
+  "currency": "gold",
+  "pull_cost": 50,
+  "items": [
+    {"name": "Common sword", "weight": 60, "value": 10},
+    {"name": "Uncommon bow", "weight": 25, "value": 40},
+    {"name": "Rare shield", "weight": 10, "value": 120},
+    {"name": "Epic gem", "weight": 4, "value": 400},
+    {"name": "Legendary relic", "weight": 1, "value": 2500}
+  ]
+}

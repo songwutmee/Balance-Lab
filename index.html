@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balance Lab / Gacha Simulator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  min-height: 100vh; background-color: #0F0F0F;
+  font-family: 'Space Mono', ui-monospace, 'Cascadia Code', 'Courier New', monospace;
+  color: #D9D9D9; line-height: 1.6; display: flex; justify-content: center; padding: 3rem 1rem;
+}
+.site-main {
+  width: 100%; max-width: 54rem; background-color: #000; border-radius: 2rem;
+  padding: 2.75rem 3rem; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+}
+header { text-align: center; margin-bottom: 2rem; }
+h1 { font-size: 1.9em; color: #F5F5F5; font-weight: 400; text-transform: uppercase; letter-spacing: 0.1em; }
+.sub { color: #8a8a8a; font-size: 0.72em; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 0.6rem; }
+h2 { font-size: 0.75em; color: #F5F5F5; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin: 2rem 0 0.85rem; }
+.panel { background-color: #0a0a0a; border: 1px solid rgba(255,255,255,0.1); border-radius: 0.5rem; padding: 1.25rem; }
+.hint { color: #8a8a8a; font-size: 0.7em; line-height: 1.6; margin: -0.35rem 0 0.85rem; }
+
+.presets { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+.tab { font: inherit; font-size: 0.7em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  color: #fff; background-color: #111; border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 0.375rem; padding: 0.5rem 1rem; cursor: pointer; transition: background-color 0.15s ease; }
+.tab:hover { background-color: #222; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.85rem; }
+.field { display: flex; flex-direction: column; gap: 0.3rem; }
+.field label { font-size: 0.58em; text-transform: uppercase; letter-spacing: 0.05em; color: #8a8a8a; }
+.field input { font: inherit; font-size: 0.82em; color: #F5F5F5; background-color: #141414;
+  border: 1px solid rgba(255,255,255,0.18); border-radius: 0.35rem; padding: 0.5rem 0.6rem; width: 100%; }
+.field input:focus { outline: none; border-color: #fff; }
+
+.cards { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.85rem; }
+.card { flex: 1; min-width: 8rem; background-color: #111; border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 0.5rem; padding: 1rem 1.15rem; font-size: 0.58em; color: #D9D9D9; text-transform: uppercase; letter-spacing: 0.05em; }
+.card.accent { border-color: rgba(255,255,255,0.45); }
+.card b { display: block; font-size: 2.3em; color: #F5F5F5; font-weight: 700; letter-spacing: 0; margin-bottom: 0.2rem; }
+.card small { color: #777; text-transform: none; letter-spacing: 0; }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; justify-content: space-between;
+  background-color: #0a0a0a; border: 1px solid rgba(255,255,255,0.1); border-radius: 0.5rem; padding: 1rem 1.25rem; }
+.gems { font-size: 0.6em; text-transform: uppercase; letter-spacing: 0.05em; color: #8a8a8a; }
+.gems b { display: block; font-size: 2.6em; color: #F5F5F5; letter-spacing: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.btn { font: inherit; font-size: 0.74em; font-weight: 700; color: #000; background-color: #F5F5F5;
+  border: 1px solid #F5F5F5; border-radius: 0.4rem; padding: 0.55rem 1rem; cursor: pointer; transition: opacity 0.15s ease; }
+.btn:hover { opacity: 0.82; }
+.btn.ghost { color: #fff; background-color: transparent; border-color: rgba(255,255,255,0.3); }
+.btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.pity { margin-top: 1rem; }
+.pity-head { display: flex; justify-content: space-between; font-size: 0.6em; text-transform: uppercase; letter-spacing: 0.05em; color: #8a8a8a; margin-bottom: 0.4rem; }
+.pity-head b { color: #F5F5F5; }
+.track { height: 0.5rem; background-color: #161616; border: 1px solid rgba(255,255,255,0.12); border-radius: 1rem; overflow: hidden; }
+.fill { height: 100%; width: 0; background-color: #D9D9D9; transition: width 0.2s ease; }
+.guarantee { margin-top: 0.5rem; font-size: 0.6em; text-transform: uppercase; letter-spacing: 0.05em; color: #8a8a8a; }
+.guarantee b { color: #F5F5F5; }
+
+.stage { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 0.5rem; min-height: 70px;
+  background-color: #0a0a0a; border: 1px solid rgba(255,255,255,0.1); border-radius: 0.5rem; padding: 0.75rem; margin-top: 0.85rem; }
+.tile { aspect-ratio: 1 / 1; border-radius: 0.35rem; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; font-size: 0.62em; font-weight: 700; border: 1px solid; animation: pop 0.22s ease; }
+@keyframes pop { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+.tile small { font-size: 0.72em; font-weight: 400; margin-top: 0.1rem; }
+.r3 { color: #5a5a5a; border-color: rgba(255,255,255,0.08); background-color: #0d0d0d; }
+.r4 { color: #9a9a9a; border-color: rgba(255,255,255,0.18); background-color: #131313; }
+.r5 { color: #000; background-color: #F5F5F5; border-color: #fff; box-shadow: 0 0 18px rgba(255,255,255,0.35); }
+.stage-empty { grid-column: 1 / -1; color: #555; font-size: 0.72em; text-align: center; align-self: center; }
+
+.verdict { background-color: #0a0a0a; border: 1px solid rgba(255,255,255,0.1); border-radius: 0.5rem;
+  padding: 1rem 1.25rem; font-size: 0.82em; color: #F5F5F5; line-height: 1.6; margin-top: 0.85rem; }
+.hist { margin-top: 0.85rem; }
+.note { color: #8a8a8a; font-size: 0.66em; line-height: 1.7; margin-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem; }
+</style>
+</head>
+<body>
+<main class="site-main">
+  <header>
+    <h1>Balance Lab</h1>
+    <div class="sub">Gacha balance simulator</div>
+  </header>
+
+  <h2>1. Set the banner</h2>
+  <div class="panel">
+    <div class="presets">
+      <button class="tab" data-preset="standard">Standard preset</button>
+      <button class="tab" data-preset="generous">Generous preset</button>
+    </div>
+    <div class="fields">
+      <div class="field"><label>5-star rate %</label><input id="rate" type="number" step="0.1" value="0.6"></div>
+      <div class="field"><label>Soft pity from pull</label><input id="soft" type="number" value="74"></div>
+      <div class="field"><label>Rate climb % / pull</label><input id="step" type="number" step="0.5" value="6"></div>
+      <div class="field"><label>Hard pity (guarantee)</label><input id="hard" type="number" value="90"></div>
+      <div class="field"><label>Gems per pull</label><input id="cost" type="number" value="160"></div>
+      <div class="field"><label>Featured 50/50 %</label><input id="feat" type="number" value="50"></div>
+      <div class="field"><label>Free pull every</label><input id="bevery" type="number" value="0"></div>
+      <div class="field"><label>Free pulls given</label><input id="bextra" type="number" value="0"></div>
+    </div>
+  </div>
+
+  <h2>2. What to expect if you play</h2>
+  <p class="hint">Before you spend a thing, this is what the banner will likely cost you. The computer
+  test-plays it 100,000 times so the prediction is steady, not one person's lucky or unlucky fluke.
+  The numbers are for getting the featured character.</p>
+  <div class="cards" id="cards"></div>
+  <p class="hint" id="bonusNote"></p>
+  <div class="panel hist">
+    <div id="chart"></div>
+  </div>
+  <div class="actions" style="margin-top: 0.65rem">
+    <button class="btn ghost" id="downloadCsv">Download CSV (100,000 rows)</button>
+  </div>
+
+  <h2>3. Try it yourself</h2>
+  <div class="bar">
+    <div class="gems">Gems<b id="gems">0</b></div>
+    <div class="actions">
+      <button class="btn ghost" id="add">+16,000 gems</button>
+      <button class="btn" id="pull1">Pull x1</button>
+      <button class="btn" id="pull10">Pull x10</button>
+      <button class="btn ghost" id="reset">Reset</button>
+    </div>
+  </div>
+  <div class="pity">
+    <div class="pity-head"><span>5-star pity</span><span><b id="pity">0</b> / <span id="hardlabel">90</span></span></div>
+    <div class="track"><div class="fill" id="pfill"></div></div>
+    <div class="guarantee">Next 5-star: <b id="guarantee">50 / 50</b></div>
+  </div>
+  <div class="stage" id="stage"><div class="stage-empty">Press Pull to open the banner</div></div>
+  <div class="verdict" id="verdict">Press Pull to start.</div>
+
+  <div class="note">
+    Set the gacha at the top. Section 2 predicts what it costs a normal player before you spend
+    anything. Section 3 lets you play it by hand. Change any number and all of it updates together.
+  </div>
+</main>
+
+<script>
+const PRESETS = {
+  standard: { rate: 0.6, soft: 74, step: 6, hard: 90, cost: 160, feat: 50 },
+  generous: { rate: 0.8, soft: 60, step: 8, hard: 70, cost: 160, feat: 75 },
+};
+
+function readBanner() {
+  return {
+    base_rate: (+val("rate")) / 100,
+    soft_pity_start: +val("soft"),
+    soft_pity_step: (+val("step")) / 100,
+    hard_pity: +val("hard"),
+    pull_cost: +val("cost"),
+    featured_chance: (+val("feat")) / 100,
+    bonus_every: +val("bevery"),
+    bonus_extra: +val("bextra"),
+  };
+}
+function val(id) { return document.getElementById(id).value; }
+
+// Average cost per pull once free shop-bonus pulls are counted in.
+function effectiveCost(b) {
+  if (b.bonus_every > 0 && b.bonus_extra > 0) {
+    return b.pull_cost * b.bonus_every / (b.bonus_every + b.bonus_extra);
+  }
+  return b.pull_cost;
+}
+
+// Chance of a 5-star on one pull, given the pity counter.
+function pullProb(pity, b) {
+  if (pity >= b.hard_pity) return 1;
+  if (pity >= b.soft_pity_start) return Math.min(b.base_rate + (pity - b.soft_pity_start + 1) * b.soft_pity_step, 1);
+  return b.base_rate;
+}
+// Pulls used to land one 5-star, starting from a clean counter.
+function cycleToFive(b) {
+  let pity = 0;
+  while (true) {
+    pity++;
+    if (Math.random() < pullProb(pity, b)) return pity;
+  }
+}
+
+// ---- Section 2: the report, simulated live in the browser ----
+let lastFeatured = [];
+function runReport(b) {
+  const players = 100000;
+  const featured = new Array(players);
+  for (let i = 0; i < players; i++) {
+    let n = cycleToFive(b);
+    if (Math.random() >= b.featured_chance) n += cycleToFive(b); // lost the 50/50, guaranteed next cycle
+    featured[i] = n;
+  }
+  featured.sort((a, z) => a - z);
+  const at = q => featured[Math.min(players - 1, Math.floor(q * players))];
+  const mean = featured.reduce((a, z) => a + z, 0) / players;
+  const cost = effectiveCost(b);
+  lastFeatured = featured;
+
+  document.getElementById("cards").innerHTML = [
+    card(at(0.5), "median pulls", "to featured", true),
+    card(at(0.9), "90th pct", "unlucky players"),
+    card(at(0.99), "99th pct", "worst 1%"),
+    card((mean * cost).toLocaleString(undefined, { maximumFractionDigits: 0 }), "mean gems", "avg to featured"),
+  ].join("");
+
+  document.getElementById("chart").innerHTML = histogram(featured, [
+    { name: "p50", value: at(0.5) }, { name: "p90", value: at(0.9) }, { name: "p99", value: at(0.99) },
+  ]);
+
+  const bonusNote = document.getElementById("bonusNote");
+  bonusNote.textContent = (b.bonus_every > 0 && b.bonus_extra > 0)
+    ? `With the shop bonus, each pull effectively costs ${cost.toLocaleString(undefined, { maximumFractionDigits: 1 })} gems instead of ${b.pull_cost}.`
+    : "";
+}
+function downloadCSV() {
+  const rows = ["player,pulls_to_featured"];
+  lastFeatured.forEach((n, i) => rows.push((i + 1) + "," + n));
+  const blob = new Blob([rows.join("\n")], { type: "text/csv" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "balance_lab_pulls.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+function card(value, label, sub, accent) {
+  return `<div class="card${accent ? " accent" : ""}"><b>${value}</b>${label} <small>${sub}</small></div>`;
+}
+function histogram(data, markers) {
+  const W = 620, H = 200, padL = 24, padR = 16, padT = 22, padB = 28, base = H - padB, bins = 45;
+  const min = data[0], max = data[data.length - 1], span = (max - min) || 1;
+  const counts = new Array(bins).fill(0);
+  data.forEach(v => { let i = Math.floor((v - min) / span * bins); if (i >= bins) i = bins - 1; counts[i]++; });
+  const top = Math.max(...counts) || 1;
+  const x = v => padL + (v - min) / span * (W - padL - padR);
+  let s = "";
+  for (let i = 0; i < bins; i++) {
+    const x0 = padL + (i / bins) * (W - padL - padR), x1 = padL + ((i + 1) / bins) * (W - padL - padR);
+    const h = counts[i] / top * (H - padT - padB);
+    s += `<rect x="${x0.toFixed(1)}" y="${(base - h).toFixed(1)}" width="${Math.max(x1 - x0 - 1, 0.5).toFixed(1)}" height="${h.toFixed(1)}" fill="#D9D9D9" opacity="0.85"/>`;
+  }
+  s += `<line x1="${padL}" y1="${base}" x2="${W - padR}" y2="${base}" stroke="rgba(255,255,255,0.15)"/>`;
+  s += `<text x="${padL}" y="${base + 17}" fill="#8a8a8a" font-size="10">${Math.round(min)}</text>`;
+  s += `<text x="${W - padR}" y="${base + 17}" fill="#8a8a8a" font-size="10" text-anchor="end">${Math.round(max)}</text>`;
+  markers.forEach((m, i) => {
+    const mx = x(m.value), ly = i % 2 ? 19 : 9;
+    s += `<line x1="${mx.toFixed(1)}" y1="${padT}" x2="${mx.toFixed(1)}" y2="${base}" stroke="#F5F5F5" stroke-dasharray="3 3" opacity="0.5"/>`;
+    s += `<text x="${mx.toFixed(1)}" y="${ly}" fill="#F5F5F5" font-size="10" text-anchor="middle">${m.name} ${m.value}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" font-family="Space Mono, monospace">${s}</svg>`;
+}
+
+// ---- Section 3: play it yourself ----
+let play;
+function resetPlay() {
+  play = { gems: 16000, pity: 0, guaranteed: false, pulls: 0, paid: 0, spent: 0, five: 0, featured: 0, history: [] };
+  document.getElementById("hardlabel").textContent = readBanner().hard_pity;
+  renderPlay([]);
+}
+function rollOne(b) {
+  play.pulls++; play.pity++;
+  if (Math.random() < pullProb(play.pity, b)) {
+    play.five++;
+    const isF = play.guaranteed || Math.random() < b.featured_chance;
+    play.guaranteed = !isF;
+    if (isF) play.featured++;
+    play.history.unshift({ n: play.pulls, featured: isF });
+    play.pity = 0;
+    return { rarity: 5, featured: isF };
+  }
+  return { rarity: Math.random() < 0.051 ? 4 : 3 };
+}
+function doPull(count) {
+  const b = readBanner();
+  const out = [];
+  for (let i = 0; i < count && play.gems >= b.pull_cost; i++) {
+    play.gems -= b.pull_cost; play.spent += b.pull_cost; play.paid++;
+    out.push(rollOne(b));
+    if (b.bonus_every > 0 && b.bonus_extra > 0 && play.paid % b.bonus_every === 0) {
+      for (let j = 0; j < b.bonus_extra; j++) out.push(rollOne(b));
+    }
+  }
+  renderPlay(out);
+}
+function renderPlay(results) {
+  const b = readBanner();
+  document.getElementById("gems").textContent = play.gems.toLocaleString();
+  document.getElementById("pity").textContent = play.pity;
+  document.getElementById("pfill").style.width = (play.pity / b.hard_pity * 100) + "%";
+  document.getElementById("guarantee").textContent = play.guaranteed
+    ? "Guaranteed featured next"
+    : Math.round(b.featured_chance * 100) + "% chance it is the featured one";
+  document.getElementById("pull1").disabled = play.gems < b.pull_cost;
+  document.getElementById("pull10").disabled = play.gems < b.pull_cost;
+
+  const stage = document.getElementById("stage");
+  stage.innerHTML = results.length
+    ? results.map(r => {
+        const tag = r.rarity === 5 ? `<small>${r.featured ? "featured" : "off-banner"}</small>` : "";
+        return `<div class="tile r${r.rarity}">${r.rarity}&#9733;${tag}</div>`;
+      }).join("")
+    : '<div class="stage-empty">Press Pull to open the banner</div>';
+
+  const avg = play.five ? play.pulls / play.five : null;
+  document.getElementById("verdict").textContent = verdict(play, avg);
+}
+function verdict(s, avg) {
+  if (!s.pulls) return "Press Pull to try your luck.";
+  if (!s.five) return s.pulls + " pulls so far, no 5-star yet. Keep going.";
+  const head = s.pulls + " pulls, " + s.five + " five-star" + (s.five > 1 ? "s" : "")
+    + " (" + s.featured + " featured), one every " + avg.toFixed(1) + " pulls. ";
+  const median = +document.querySelector(".card.accent b").textContent;
+  if (avg < median * 0.9) return head + "You are running lucky.";
+  if (avg > median * 1.1) return head + "You are running unlucky.";
+  return head + "About what the numbers above predict.";
+}
+
+// ---- wiring ----
+function refresh() { runReport(readBanner()); resetPlay(); }
+["rate", "soft", "step", "hard", "cost", "feat", "bevery", "bextra"].forEach(id =>
+  document.getElementById(id).addEventListener("input", refresh));
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  const p = PRESETS[t.dataset.preset];
+  for (const k in p) document.getElementById(k).value = p[k];
+  refresh();
+}));
+document.getElementById("add").addEventListener("click", () => { play.gems += 16000; renderPlay([]); });
+document.getElementById("pull1").addEventListener("click", () => doPull(1));
+document.getElementById("pull10").addEventListener("click", () => doPull(10));
+document.getElementById("reset").addEventListener("click", resetPlay);
+document.getElementById("downloadCsv").addEventListener("click", downloadCSV);
+
+refresh();
+</script>
+</body>
+</html>

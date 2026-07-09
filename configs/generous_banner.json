@@ -1,0 +1,18 @@
+{
+  "name": "Generous 5-star banner",
+  "currency": "gems",
+  "pull_cost": 160,
+  "income_per_day": 60,
+  "target": {
+    "name": "5-star",
+    "base_rate": 0.008,
+    "hard_pity": 70,
+    "soft_pity_start": 60,
+    "soft_pity_step": 0.08
+  },
+  "featured": {
+    "enabled": true,
+    "chance": 0.75,
+    "name": "Featured character"
+  }
+}
